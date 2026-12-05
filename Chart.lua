@@ -72,7 +72,7 @@ local function actualSeries(c, first, today)
 end
 
 function Chart.Create(parent, width, height)
-    local chart = W.Panel(parent, Theme.bgRaised)
+    local chart = W.Panel(parent, "inset")
     chart:SetSize(width, height)
     local plot = CreateFrame("Frame", nil, chart)
     plot:SetPoint("TOPLEFT", 40, -10)

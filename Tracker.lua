@@ -163,7 +163,7 @@ function Tracker.Build()
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     frame:RegisterForDrag("LeftButton")
 
-    local levelBar = W.Panel(frame, { 0.06, 0.07, 0.10, 0.85 })
+    local levelBar = W.Panel(frame, "input", Theme.borderDark)
     levelBar:SetPoint("TOPLEFT")
     levelBar:SetSize(BAR_W, LEVEL_H)
     local levelInner = CreateFrame("Frame", nil, levelBar)
@@ -175,7 +175,7 @@ function Tracker.Build()
     frame.levelInner = levelInner
     frame.levelBar = levelBar
 
-    local bar = W.Panel(frame, { 0.06, 0.07, 0.10, 0.85 })
+    local bar = W.Panel(frame, "input", Theme.borderDark)
     bar:SetPoint("TOPLEFT", levelBar, "BOTTOMLEFT", 0, -LEVEL_GAP)
     bar:SetSize(BAR_W, BAR_H)
     local inner = CreateFrame("Frame", nil, bar)

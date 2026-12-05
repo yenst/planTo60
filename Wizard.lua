@@ -169,16 +169,16 @@ local function finish()
 end
 
 local function build()
-    window = W.Window("pt60Wizard", WIDTH, HEIGHT, "Setup")
+    window = W.Window("pt60Wizard", WIDTH, HEIGHT, "Setup", { bottomBar = 48 })
     window:SetFrameStrata("FULLSCREEN_DIALOG")
 
     window.progress = W.Text(window, 11, Theme.muted)
-    window.progress:SetPoint("BOTTOMLEFT", 24, 22)
+    window.progress:SetPoint("BOTTOMLEFT", 24, 18)
     window.back = W.Button(window, "Back", 90, 26, function()
         current = math.max(1, current - 1)
         Wizard.Update()
     end)
-    window.back:SetPoint("BOTTOMRIGHT", -120, 16)
+    window.back:SetPoint("BOTTOMRIGHT", -120, 11)
     window.next = W.Button(window, "Next", 90, 26, function()
         if current == #STEPS then
             finish()
@@ -187,7 +187,7 @@ local function build()
             Wizard.Update()
         end
     end)
-    window.next:SetPoint("BOTTOMRIGHT", -20, 16)
+    window.next:SetPoint("BOTTOMRIGHT", -20, 11)
 
     for i, step in ipairs(STEPS) do
         local page = CreateFrame("Frame", nil, window)

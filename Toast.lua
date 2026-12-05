@@ -10,11 +10,10 @@ local READY_CHECK_SOUND = 8960
 local frame
 
 local function build()
-    frame = W.Panel(UIParent)
+    frame = W.Panel(UIParent, "popup", Theme.accent)
     frame:SetSize(280, 52)
     frame:SetPoint("TOP", 0, -120)
     frame:SetFrameStrata("HIGH")
-    frame:SetBackdropBorderColor(unpack(Theme.accent))
     local logo = frame:CreateTexture(nil, "ARTWORK")
     logo:SetTexture(ns.ICON)
     logo:SetSize(34, 34)

@@ -32,7 +32,7 @@ end
 
 -- Title and one value; details live in the card's tooltip (`describe`).
 local function statCard(parent, title, describe)
-    local card = W.Panel(parent, Theme.bgRaised)
+    local card = W.Panel(parent, "inset")
     local width = (CONTENT_W - 3 * 8) / 4
     card:SetSize(width, 52)
     card.title = W.Text(card, 10, Theme.muted)
@@ -43,13 +43,13 @@ local function statCard(parent, title, describe)
     card.value:SetWidth(width - 16)
     card:EnableMouse(true)
     card:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(unpack(Theme.accent))
+        self:SetBorderColor(Theme.accent)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         describe(GameTooltip, ns.status)
         GameTooltip:Show()
     end)
     card:SetScript("OnLeave", function(self)
-        self:SetBackdropBorderColor(unpack(Theme.border))
+        self:SetBorderColor(Theme.border)
         GameTooltip:Hide()
     end)
     return card
@@ -78,11 +78,10 @@ local CARDS = {
 
 -- Small editor that opens under the Deadline card. Edits apply right away.
 local function deadlinePopup(page, card)
-    local popup = W.Panel(page, Theme.bgRaised)
+    local popup = W.Panel(page, "popup", Theme.accent)
     popup:SetSize(320, 62)
     popup:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 0, -4)
     popup:SetFrameLevel(page:GetFrameLevel() + 20)
-    popup:SetBackdropBorderColor(unpack(Theme.accent))
     popup:EnableMouse(true)
     popup:Hide()
     local draft = ns.Editors.DraftFrom(ns.char)
@@ -379,12 +378,9 @@ local ROW_PAD = 12
 -- the right edge, so every control sits on the same axis.
 local function settingsCard(page, title, y, rows, border)
     heading(page, title, y)
-    local card = W.Panel(page, Theme.bgRaised)
+    local card = W.Panel(page, "inset", border)
     card:SetPoint("TOPLEFT", 0, y - 20)
     card:SetSize(CONTENT_W, #rows * ROW_H)
-    if border then
-        card:SetBackdropBorderColor(unpack(border))
-    end
     for i, build in ipairs(rows) do
         local row = CreateFrame("Frame", nil, card)
         row:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
@@ -439,18 +435,23 @@ local function buildSettings(page)
             rowLabel(row, label)
             local hit = CreateFrame("Button", nil, row)
             hit:SetAllPoints()
-            local box = W.Panel(hit, Theme.bg)
-            box:SetSize(16, 16)
+            local box = W.Panel(hit, "input", Theme.borderControl)
+            box:SetSize(14, 14)
             box:SetPoint("RIGHT", -ROW_PAD, 0)
+            local wash = box:CreateTexture(nil, "ARTWORK")
+            wash:SetAllPoints()
+            wash:SetColorTexture(1, 1, 1, 0.10)
+            wash:Hide()
             local check = box:CreateTexture(nil, "OVERLAY")
             check:SetPoint("TOPLEFT", 3, -3)
             check:SetPoint("BOTTOMRIGHT", -3, 3)
             check:SetColorTexture(unpack(Theme.accent))
             hit:SetScript("OnClick", function() set(key, not settings[key]) end)
-            hit:SetScript("OnEnter", function() box:SetBackdropBorderColor(unpack(Theme.accent)) end)
-            hit:SetScript("OnLeave", function() box:SetBackdropBorderColor(unpack(Theme.border)) end)
+            hit:SetScript("OnEnter", function() wash:Show(); box:SetBorderColor(Theme.accent) end)
+            hit:SetScript("OnLeave", function() wash:Hide(); box:SetBorderColor(Theme.borderControl) end)
             row.control = hit
             function row:Update()
+                check:SetColorTexture(Theme.accent[1], Theme.accent[2], Theme.accent[3], 1)
                 check:SetShown(settings[key])
             end
             toggles[#toggles + 1] = row
@@ -565,11 +566,15 @@ local BUILDERS = {
 
 local function build()
     window = W.Window("pt60Planner", WIDTH, HEIGHT)
-    local sidebar = W.Panel(window, { 0, 0, 0, 0.25 })
-    sidebar:SetPoint("TOPLEFT", 1, -31)
+    local sidebar = W.Panel(window, "shade", { 0, 0, 0, 0 })
+    sidebar:SetPoint("TOPLEFT", 1, -W.TITLE_BAR_HEIGHT)
     sidebar:SetPoint("BOTTOMLEFT", 1, 1)
     sidebar:SetWidth(SIDEBAR)
-    sidebar:SetBackdropBorderColor(0, 0, 0, 0)
+    local sep = sidebar:CreateTexture(nil, "ARTWORK")
+    sep:SetColorTexture(unpack(Theme.hairline))
+    sep:SetWidth(W.PixelSize(sidebar))
+    sep:SetPoint("TOPRIGHT")
+    sep:SetPoint("BOTTOMRIGHT")
 
     for i, entry in ipairs(PAGE_ORDER) do
         local tab = W.Button(sidebar, entry.label, SIDEBAR - 16, 26, function() Planner.Show(entry.key) end)
@@ -577,7 +582,7 @@ local function build()
         tabs[entry.key] = tab
 
         local page = CreateFrame("Frame", nil, window)
-        page:SetPoint("TOPLEFT", SIDEBAR + PAD, -31 - PAD)
+        page:SetPoint("TOPLEFT", SIDEBAR + PAD, -W.TITLE_BAR_HEIGHT - PAD)
         page:SetPoint("BOTTOMRIGHT", -PAD, PAD)
         page:Hide()
         BUILDERS[entry.key](page)

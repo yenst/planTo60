@@ -38,26 +38,26 @@ local function runImport()
 end
 
 local function build()
-    window = W.Window("pt60Export", WIDTH, HEIGHT, "Export / import")
+    window = W.Window("pt60Export", WIDTH, HEIGHT, "Export / import", { bottomBar = 48 })
     window:SetFrameStrata("FULLSCREEN_DIALOG")
 
     window.hint = W.Text(window, 11, Theme.muted)
-    window.hint:SetPoint("TOPLEFT", 16, -42)
+    window.hint:SetPoint("TOPLEFT", 16, -40)
 
     window.scopeCharacter = W.Button(window, "This character", 120, 22, function()
         scope = "character"
         ExportWindow.Update()
     end)
-    window.scopeCharacter:SetPoint("TOPRIGHT", -144, -38)
+    window.scopeCharacter:SetPoint("TOPRIGHT", -144, -36)
     window.scopeAll = W.Button(window, "All characters", 120, 22, function()
         scope = "all"
         ExportWindow.Update()
     end)
-    window.scopeAll:SetPoint("TOPRIGHT", -16, -38)
+    window.scopeAll:SetPoint("TOPRIGHT", -16, -36)
 
-    local box = W.Panel(window, { 0, 0, 0, 0.5 })
-    box:SetPoint("TOPLEFT", 16, -70)
-    box:SetPoint("BOTTOMRIGHT", -16, 52)
+    local box = W.Panel(window, "input")
+    box:SetPoint("TOPLEFT", 16, -68)
+    box:SetPoint("BOTTOMRIGHT", -16, 56)
     local scroll = CreateFrame("ScrollFrame", nil, box)
     scroll:SetPoint("TOPLEFT", 8, -8)
     scroll:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -96,7 +96,7 @@ local function build()
     window.edit = edit
 
     window.status = W.Text(window, 11)
-    window.status:SetPoint("BOTTOMLEFT", 16, 22)
+    window.status:SetPoint("BOTTOMLEFT", 16, 18)
     window.action = W.Button(window, "", 120, 26, function()
         if mode == "import" then
             runImport()
@@ -105,7 +105,7 @@ local function build()
             edit:HighlightText()
         end
     end)
-    window.action:SetPoint("BOTTOMRIGHT", -16, 14)
+    window.action:SetPoint("BOTTOMRIGHT", -16, 11)
 end
 
 function ExportWindow.Update()
