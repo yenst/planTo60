@@ -324,6 +324,28 @@ function W.Button(parent, label, width, height, onClick)
     return button
 end
 
+local controlIcons = {
+    ["<"] = "Interface\\AddOns\\planTo60\\Media\\Icons\\prev.tga",
+    [">"] = "Interface\\AddOns\\planTo60\\Media\\Icons\\next.tga",
+    ["+"] = "Interface\\AddOns\\planTo60\\Media\\Icons\\plus.tga",
+    ["-"] = "Interface\\AddOns\\planTo60\\Media\\Icons\\minus.tga",
+}
+
+function W.ControlButton(parent, symbol, width, height, onClick)
+    local button = W.Button(parent, symbol, width, height, onClick)
+    if not Theme.skin then
+        button.text:Hide()
+        local icon = button:CreateTexture(nil, "OVERLAY")
+        icon:SetTexture(controlIcons[symbol])
+        icon:SetSize(11, 11)
+        icon:SetPoint("CENTER")
+        icon:SetAlpha(0.75)
+        button:HookScript("OnEnter", function() icon:SetAlpha(1) end)
+        button:HookScript("OnLeave", function() icon:SetAlpha(0.75) end)
+    end
+    return button
+end
+
 -- Stepper, toggle, editbox & bar --------------------------------------------
 
 function W.Stepper(parent, width, values, format, get, set)
@@ -348,9 +370,9 @@ function W.Stepper(parent, width, values, format, get, set)
         frame:Update()
     end
 
-    local minus = W.Button(frame, "-", 18, 22, function() step(-1) end)
+    local minus = W.ControlButton(frame, "-", 18, 22, function() step(-1) end)
     minus:SetPoint("LEFT")
-    local plus = W.Button(frame, "+", 18, 22, function() step(1) end)
+    local plus = W.ControlButton(frame, "+", 18, 22, function() step(1) end)
     plus:SetPoint("RIGHT")
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel", function(_, delta) step(delta) end)

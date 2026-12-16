@@ -140,12 +140,12 @@ function Calendar.Create(parent, width)
 
     cal.title = W.Text(cal, 13, Theme.text, "CENTER")
     cal.title:SetPoint("TOP", 0, -4)
-    local prev = W.Button(cal, "<", 22, 20, function()
+    local prev = W.ControlButton(cal, "<", 22, 20, function()
         cal.monthOffset = cal.monthOffset - 1
         cal:Update()
     end)
     prev:SetPoint("TOPLEFT")
-    local nextButton = W.Button(cal, ">", 22, 20, function()
+    local nextButton = W.ControlButton(cal, ">", 22, 20, function()
         cal.monthOffset = cal.monthOffset + 1
         cal:Update()
     end)
