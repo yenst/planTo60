@@ -41,7 +41,7 @@ function Broker.Build()
         icon = ns.ICON,
         OnClick = function(_, button)
             if button == "RightButton" then
-                ns.db.settings.showTracker = not ns.db.settings.showTracker
+                ns.char.showTracker = not ns.char.showTracker
                 ns.Refresh()
             else
                 ns.OpenMain()

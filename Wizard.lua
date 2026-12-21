@@ -119,7 +119,6 @@ local STEPS = {
     {
         title = "Tracker",
         build = function(page)
-            local settings = ns.db.settings
             heading(page, "Keeping track")
             page.toggles = {}
             local y = -40
@@ -128,6 +127,7 @@ local STEPS = {
                 { "Summary in chat at login", "loginSummary" },
                 { "Toast and sound when today's target is reached", "targetToast" },
             }) do
+                local settings = ns.SettingsFor(entry[2])
                 local t = W.Toggle(page, entry[1], function() return settings[entry[2]] end, function(v)
                     settings[entry[2]] = v
                     ns.Refresh()

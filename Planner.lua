@@ -71,6 +71,11 @@ local CARDS = {
         detail(tip, "Days left", tostring(s.daysLeft))
     end },
     { "Time needed", function(tip, s)
+        if s.state == "done" then
+            tip:AddLine("Goal reached")
+            return
+        end
+        if not s.usage then return end
         detail(tip, "Of your hours", string.format("%s of %s", ns.FormatDuration(s.hoursNeeded * 3600), ns.FormatDuration(s.hoursAvailable * 3600)))
         detail(tip, "Pace", ns.FormatXP(s.xph) .. " XP/h" .. (s.paceMeasured and "" or " (guide)"))
     end },
@@ -183,7 +188,14 @@ local function buildOverview(page)
         self.todayBar:SetProgress(s.target > 0 and s.gained / s.target or 1, nil, s.target > 0 and s.banked / s.target or 0)
         cards["To go"].value:SetText(ns.FormatXP(s.remaining) .. " XP")
         cards.Deadline.value:SetText(Day.Short(s.deadline))
-        cards["Time needed"].value:SetText(Theme.Hex(s.usage > 1 and Theme.bad or Theme.text) .. math.floor(s.usage * 100 + 0.5) .. "%|r")
+        local needed = cards["Time needed"].value
+        if s.state == "done" then
+            needed:SetText("0%")
+        elseif not s.usage or s.usage == math.huge then
+            needed:SetText("—")
+        else
+            needed:SetText(Theme.Hex(s.usage > 1 and Theme.bad or Theme.text) .. math.floor(s.usage * 100 + 0.5) .. "%|r")
+        end
         self.calendar:Update()
         if self.deadlinePopup:IsShown() then
             self.deadlinePopup.editor:Update()
@@ -424,8 +436,12 @@ local function buildSettings(page)
     local settings = ns.db.settings
     local toggles, dependents = {}, {}
 
+    local function get(key)
+        return ns.SettingsFor(key)[key]
+    end
+
     local function set(key, v)
-        settings[key] = v
+        ns.SettingsFor(key)[key] = v
         ns.Refresh()
     end
 
@@ -446,13 +462,13 @@ local function buildSettings(page)
             check:SetPoint("TOPLEFT", 3, -3)
             check:SetPoint("BOTTOMRIGHT", -3, 3)
             check:SetColorTexture(unpack(Theme.accent))
-            hit:SetScript("OnClick", function() set(key, not settings[key]) end)
+            hit:SetScript("OnClick", function() set(key, not get(key)) end)
             hit:SetScript("OnEnter", function() wash:Show(); box:SetBorderColor(Theme.accent) end)
             hit:SetScript("OnLeave", function() wash:Hide(); box:SetBorderColor(Theme.borderControl) end)
             row.control = hit
             function row:Update()
                 check:SetColorTexture(Theme.accent[1], Theme.accent[2], Theme.accent[3], 1)
-                check:SetShown(settings[key])
+                check:SetShown(get(key))
             end
             toggles[#toggles + 1] = row
             if parentKey then
@@ -474,7 +490,7 @@ local function buildSettings(page)
 
     local scale
     local y = settingsCard(page, "Tracker", 0, {
-        toggleRow("Show tracker", "showTracker"),
+        toggleRow("Show tracker on this character", "showTracker"),
         toggleRow("Lock position", "lockTracker", "showTracker"),
         toggleRow("Character level as main bar", "levelMainBar", "showTracker"),
         controlRow("Scale", "showTracker", function(row)
@@ -549,7 +565,7 @@ local function buildSettings(page)
         end
         scale:Update()
         for _, entry in ipairs(dependents) do
-            setRowEnabled(entry[1], settings[entry[2]])
+            setRowEnabled(entry[1], get(entry[2]))
         end
     end
 end

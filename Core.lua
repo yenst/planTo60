@@ -3,7 +3,6 @@ local ADDON, ns = ...
 local Day, Plan, Pace, XP, Quests = ns.Day, ns.Plan, ns.Pace, ns.XP, ns.Quests
 
 local DEFAULT_SETTINGS = {
-    showTracker = true,
     lockTracker = false,
     trackerScale = 1,
     levelMainBar = false,
@@ -24,6 +23,17 @@ local function initDB()
         end
     end
     db.chars = db.chars or {}
+    -- Give existing characters independent copies of the old account layout.
+    for _, c in pairs(db.chars) do
+        if c.showTracker == nil then
+            c.showTracker = db.settings.showTracker ~= false
+            local pos = db.settings.trackerPos
+            if pos then
+                c.trackerPos = { point = pos.point, relPoint = pos.relPoint, x = pos.x, y = pos.y }
+            end
+        end
+    end
+    db.settings.showTracker, db.settings.trackerPos = nil, nil
     -- v2: earlier versions could record a level's max XP mid level-up; start over.
     if db.xpTableVersion ~= 2 then
         db.xpTable, db.xpTableVersion = {}, 2
@@ -69,7 +79,7 @@ local function loadCharacter()
     local realm = realmFor(name)
     local key = name .. "-" .. realm
     dropStray(name, key)
-    local c = ns.db.chars[key] or { days = {}, schedule = Plan.DefaultSchedule() }
+    local c = ns.db.chars[key] or { days = {}, schedule = Plan.DefaultSchedule(), showTracker = true }
     ns.db.chars[key] = c
     -- Pace samples are ratios against the guide curve; older raw-XP samples are dropped.
     c.paceSamples = c.paceSamples or {}
@@ -88,6 +98,13 @@ local function detectResetOffset()
 end
 
 -- Public helpers used by the UI ------------------------------------------
+
+function ns.SettingsFor(key)
+    if key == "showTracker" or key == "trackerPos" then
+        return ns.char
+    end
+    return ns.db.settings
+end
 
 -- XP/hour at your current level, and whether it's measured or set (false =
 -- guide estimate). `draft` (optional) previews its /played override instead.
@@ -343,7 +360,7 @@ local COMMANDS = {
     setup = function() ns.Wizard.Open() end,
     status = loginSummary,
     tracker = function()
-        ns.db.settings.showTracker = not ns.db.settings.showTracker
+        ns.char.showTracker = not ns.char.showTracker
         ns.Refresh()
     end,
     lock = function() ns.Tracker.ToggleLock() end,

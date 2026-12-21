@@ -15,6 +15,7 @@ local returns = {
     GetFont = "Fonts\\FRIZQT__.TTF", GetBottom = 100, GetEffectiveScale = 1, GetFrameLevel = 1,
 }
 Frame.__index = function(_, key)
+    if key == "start" then return nil end
     if returns[key] ~= nil then
         return function() return returns[key] end
     end
@@ -59,7 +60,8 @@ RAID_CLASS_COLORS = { MAGE = { colorStr = "ff3fc7eb" } }
 tinsert = table.insert
 C_AddOns = { IsAddOnLoaded = function() return false end }
 C_DateAndTime = { GetSecondsUntilDailyReset = function() return 3600 end }
-GetServerTime = os.time
+-- Keep the fixed December deadline far enough away to hit today's target at 20.
+GetServerTime = function() return time({ year = 2026, month = 11, day = 4, hour = 12 }) end
 local timers = {}
 C_Timer = {
     After = function(_, fn) timers[#timers + 1] = fn end,
@@ -123,8 +125,24 @@ local function runTimers()
     for _, fn in ipairs(pending) do fn() end
 end
 
+local alt = { name = "Alt", realm = "Mirage" }
+pt60DB = {
+    settings = { showTracker = false, trackerPos = { point = "TOP", relPoint = "TOP", x = 25, y = -50 } },
+    chars = {
+        ["Tester-Mirage"] = { days = {}, schedule = ns.Plan.DefaultSchedule() },
+        ["Alt-Mirage"] = alt,
+    },
+}
 fire("ADDON_LOADED", "planTo60")
 fire("PLAYER_LOGIN")
+assert(not pt60Tracker.shown and ns.char.trackerPos.x == 25, "legacy layout restored")
+assert(alt.trackerPos ~= ns.char.trackerPos and alt.showTracker == false)
+minimapIcon.obj.OnClick(nil, "RightButton")
+assert(pt60Tracker.shown and not alt.showTracker, "minimap toggles only this character")
+pt60Tracker:Fire("OnDragStop")
+assert(ns.char.trackerPos.x == 0 and alt.trackerPos.x == 25)
+ns.Tracker.ResetPosition()
+assert(not ns.char.trackerPos and alt.trackerPos.x == 25)
 fire("PLAYER_ENTERING_WORLD")
 runTimers() -- opens the wizard on first login
 assert(_G.pt60Wizard and _G.pt60Wizard.shown, "wizard opens on first login")
@@ -237,6 +255,7 @@ assert(minimapIcon.shown.planTo60MinimapButton, "minimap button shown again")
 minimapIcon.obj.OnTooltipShow(GameTooltip)
 minimapIcon.obj.OnClick(nil, "LeftButton")
 SlashCmdList.PT60("tracker")
+assert(not pt60Tracker.shown and ns.char.showTracker == false)
 SlashCmdList.PT60("help")
 -- Finished quests show up as banked XP; the selection is restored.
 fire("QUEST_LOG_UPDATE")
@@ -282,4 +301,23 @@ _G.pt60Tracker.levelBar:Fire("OnMouseUp", "LeftButton")
 ns.ExportWindow.Open("export")
 local doc = assert(ns.JSON.Decode(_G.pt60Export.edit:GetText()))
 assert(doc.characters[1].goal.level == 40)
+-- At cap combat can fill the entire pace window without earning XP.
+player.level, player.xp = ns.XP.MAX_LEVEL, 0
+ns.Update()
+ns.char.paceSamples = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+ns.Update()
+assert(ns.status.state == "done" and not ns.status.paceMeasured and ns.status.xph > 0)
+ns.Planner.Show("overview")
+minimapIcon.obj.OnClick(nil, "RightButton")
+assert(pt60Tracker.shown and not alt.showTracker)
+for _, f in ipairs(allFrames) do
+    if rawget(f, "start") and visible(f) then
+        f:Fire("OnEnter")
+        local start = f.start
+        f.start = nil
+        f:Fire("OnEnter")
+        f:Fire("OnClick")
+        f.start = start
+    end
+end
 print("smoke test passed")

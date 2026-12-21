@@ -13,13 +13,13 @@ local function settings()
 end
 
 local function applyPosition()
-    local pos = settings().trackerPos or DEFAULT_POS
+    local pos = ns.char.trackerPos or DEFAULT_POS
     frame:ClearAllPoints()
     frame:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
 end
 
 local function savePosition(point, relPoint, x, y)
-    settings().trackerPos = { point = point, relPoint = relPoint, x = x, y = y }
+    ns.char.trackerPos = { point = point, relPoint = relPoint, x = x, y = y }
 end
 
 -- Lets EllesmereUI's unlock mode move and snap the tracker with the rest of the UI.
@@ -36,9 +36,9 @@ local function registerWithEllesmere()
         getFrame = function() return frame end,
         getSize = function() return frame:GetWidth(), frame:GetHeight() end,
         savePosition = function(_, point, relPoint, x, y) savePosition(point, relPoint, x, y) end,
-        loadPosition = function() return settings().trackerPos end,
+        loadPosition = function() return ns.char.trackerPos end,
         clearPosition = function()
-            settings().trackerPos = nil
+            ns.char.trackerPos = nil
             applyPosition()
         end,
     } })
@@ -268,7 +268,7 @@ function Tracker.ToggleLock()
 end
 
 function Tracker.ResetPosition()
-    settings().trackerPos = nil
+    ns.char.trackerPos = nil
     applyPosition()
 end
 
@@ -361,7 +361,7 @@ function Tracker.Update()
     if not frame then
         return
     end
-    frame:SetShown(settings().showTracker)
+    frame:SetShown(ns.char.showTracker)
     frame:SetScale(settings().trackerScale)
     local s = ns.status
     local level = ns.char.level

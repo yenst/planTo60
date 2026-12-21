@@ -19,7 +19,7 @@ A leveling planner for WoW Forever and Classic Era. Set a target level, a deadli
 ## In game
 
 - **Setup wizard:** opens on first login, or with `/pt60 setup`. It walks through goal, schedule and tracker.
-- **Tracker:** an XP-bar style bar for today's target, with finished quests and rested XP as extra segments. Drag to move, right-click to lock. If EllesmereUI is loaded, the tracker also registers with its unlock mode and uses its accent color and font.
+- **Tracker:** an XP-bar style bar for today's target, with finished quests and rested XP as extra segments. Visibility and position are saved per character. Drag to move, right-click to lock. If EllesmereUI is loaded, the tracker also registers with its unlock mode and uses its accent color and font.
 - **Planner (`/pt60`):** five pages:
   - Overview: stat cards and a month calendar with the level you should be at each day; click a day to mark it off, Shift-click to make it the deadline.
   - Goal & schedule.

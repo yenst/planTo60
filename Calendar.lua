@@ -43,6 +43,7 @@ end
 -- Past days: what you earned and the level you reached. Today and later:
 -- the target and the level the plan has you at by the end of that day.
 local function cellTooltip(cell, tip)
+    if not cell.start then return end
     local c, start, today = ns.char, cell.start, Day.Today()
     local key = Day.Key(start)
     tip:AddLine(Day.Pretty(start))
@@ -178,6 +179,7 @@ function Calendar.Create(parent, width)
         cell.value = W.Text(cell, 10, Theme.text, "RIGHT")
         cell.value:SetPoint("BOTTOMRIGHT", -4, 4)
         cell:SetScript("OnClick", function(self)
+            if not self.start then return end
             if IsShiftKeyDown() then
                 setDeadline(self.start)
             else

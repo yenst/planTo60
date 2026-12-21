@@ -60,5 +60,9 @@ end
 -- estimate). `playedHours` (optional) overrides the measured pace.
 function Pace.XPPerHour(samples, level, playedHours)
     local factor = playedHours and Pace.FactorFromPlayed(playedHours) or Pace.Factor(samples)
-    return (factor or 1) * Curve.Rate(level), factor ~= nil
+    -- Combat minutes can fill the entire sample window without awarding XP.
+    if not factor or factor <= 0 then
+        return Curve.Rate(level), false
+    end
+    return factor * Curve.Rate(level), true
 end
