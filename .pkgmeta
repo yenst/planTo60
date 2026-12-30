@@ -16,4 +16,7 @@ ignore:
   - README.md
   - CHANGELOG.md
 
+optional-dependencies:
+  - daylightui
+
 enable-nolib-creation: no

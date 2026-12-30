@@ -108,6 +108,9 @@ local libs = {
 }
 LibStub = setmetatable({}, { __call = function(_, name) return libs[name] end })
 
+-- tests/daylight.lua injects optional checks into the shared mock login.
+local daylight = ...
+if type(daylight) ~= "function" then daylight = nil end
 local ns = {}
 for line in io.lines("planTo60.toc") do
     if line:match("%.lua$") then
@@ -157,7 +160,8 @@ local function visible(f)
 end
 local function clickLabel(label)
     for _, f in ipairs(allFrames) do
-        if f.kind == "Button" and type(f.text) == "table" and f.text.text == label and visible(f) then
+        local caption = rawget(f, "caption") or f.text
+        if f.kind == "Button" and type(caption) == "table" and caption.text == label and visible(f) then
             f:Fire("OnClick", "LeftButton")
             return true
         end
@@ -320,4 +324,5 @@ for _, f in ipairs(allFrames) do
         f.start = start
     end
 end
+if daylight then daylight(ns, minimapIcon) end
 print("smoke test passed")

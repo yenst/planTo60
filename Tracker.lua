@@ -7,6 +7,7 @@ ns.Tracker = Tracker
 
 local DEFAULT_POS = { point = "TOP", relPoint = "TOP", x = 0, y = -90 }
 local frame
+local daylight, home, lastScale
 
 local function settings()
     return ns.db.settings
@@ -18,8 +19,35 @@ local function applyPosition()
     frame:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
 end
 
+-- Keep the character's position as the default. Daylight applies a saved
+-- profile spot in preference to that default, including after a reload.
+local function setHome(pos)
+    home[1], home[2], home[3], home[4], home[5] = pos.point, UIParent, pos.relPoint, pos.x, pos.y
+end
+
 local function savePosition(point, relPoint, x, y)
-    ns.char.trackerPos = { point = point, relPoint = relPoint, x = x, y = y }
+    local scale = daylight and frame:GetScale() or 1
+    ns.char.trackerPos = { point = point, relPoint = relPoint, x = x * scale, y = y * scale }
+    if daylight then
+        setHome(ns.char.trackerPos)
+        if daylight.SaveMover then daylight.SaveMover("tracker") end
+    end
+end
+
+local function registerDaylight()
+    local plugin = Theme.plugin
+    if not (plugin and plugin.RegisterMover) then return end
+    home = {}
+    setHome(ns.char.trackerPos or DEFAULT_POS)
+    if not plugin.RegisterMover(frame, "tracker", ns.TITLE, home) then return end
+    daylight = plugin
+    local api = Theme.daylight
+    local saved = api.GetSetting and api.GetSetting("general", "frameScales")
+    lastScale = settings().trackerScale
+    if lastScale ~= 1 and plugin.SetMoverScale and not (saved and saved["plugin.planTo60.tracker"]) then
+        plugin.SetMoverScale("tracker", lastScale)
+    end
+    if api.On then api.On("UnlockChanged", Tracker.Update, ns.TITLE) end
 end
 
 -- Lets EllesmereUI's unlock mode move and snap the tracker with the rest of the UI.
@@ -131,6 +159,12 @@ local BAR_W, BAR_H, LEVEL_H, LEVEL_GAP = 540, 24, 8, 2
 
 local function setGradient(texture, from, to)
     texture:SetTexture(W.FLAT)
+    if Theme.daylight and Theme.daylight.PaintAccent then
+        local function paint() Theme.daylight.PaintAccent(texture) end
+        Theme.OnChange(paint)
+        paint()
+        return
+    end
     if CreateColor and pcall(texture.SetGradient, texture, "HORIZONTAL", CreateColor(from[1], from[2], from[3], 1), CreateColor(to[1], to[2], to[3], 1)) then
         return
     end
@@ -258,7 +292,9 @@ function Tracker.Build()
 
     applyPosition()
     registerWithEllesmere()
+    registerDaylight()
     ns.OnRefresh(Tracker.Update)
+    Theme.OnChange(Tracker.Update)
     Tracker.Update()
 end
 
@@ -269,7 +305,12 @@ end
 
 function Tracker.ResetPosition()
     ns.char.trackerPos = nil
-    applyPosition()
+    if daylight and daylight.ResetMover then
+        setHome(DEFAULT_POS)
+        daylight.ResetMover("tracker")
+    else
+        applyPosition()
+    end
 end
 
 -- Width of the bar's segments: progress, then finished quests, then rested
@@ -361,8 +402,15 @@ function Tracker.Update()
     if not frame then
         return
     end
-    frame:SetShown(ns.char.showTracker)
-    frame:SetScale(settings().trackerScale)
+    local api = Theme.daylight
+    frame:SetShown(ns.char.showTracker or (daylight and api.IsUnlocked and api.IsUnlocked()) or false)
+    local scale = settings().trackerScale
+    if not daylight or not daylight.SetMoverScale then
+        frame:SetScale(scale)
+    elseif scale ~= lastScale then
+        lastScale = scale
+        daylight.SetMoverScale("tracker", scale)
+    end
     local s = ns.status
     local level = ns.char.level
     local daily, active = 0, false

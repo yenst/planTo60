@@ -27,7 +27,8 @@ A leveling planner for WoW Forever and Classic Era. Set a target level, a deadli
   - Characters: every character's level, goal and status.
   - Settings.
 - **Minimap button:** click to open the planner, right-click to show or hide the tracker, drag to move it around the minimap. Hide it under Settings → Minimap or with `/pt60 minimap`. It's a standard LibDBIcon button, so minimap button collectors pick it up.
-- **LDB feed:** for Titan Panel, ElvUI or EllesmereUI data bars, if one of them is installed.
+- **DaylightUI** supplies the active font, accent, window styling and XP bar gradient. Use `/dui unlock` to place the tracker in the active Daylight profile. Its normal character position is the default until you move it in Daylight. Resetting the tracker clears its Daylight placement, too.
+- **LibDataBroker** makes planTo60 available to Daylight data texts, Titan Panel, ElvUI and EllesmereUI. Click to open the planner or right-click to toggle this character’s tracker. Daylight takes priority if both UI suites are enabled. Both are optional.
 - **Commands:** `/pt60 goal 60 12/12/2026`, `/pt60 afk 30`, `/pt60 time 1.5`, `/pt60 status`, `/pt60 tracker`, `/pt60 lock`, `/pt60 minimap`, `/pt60 export`, `/pt60 import`.
 
 ## JSON export
@@ -49,6 +50,7 @@ tools/install.sh          # symlink the repo into AddOns/planTo60 for every Fore
 tools/install.sh --copy   # copy the addon files instead
 lua5.1 tests/run.lua      # plan math, pace, JSON, export/import
 lua5.1 tests/smoke.lua    # whole addon against a mocked WoW API
+lua5.1 tests/daylight.lua # same walkthrough with optional DaylightUI integration
 ```
 
 `tools/install.sh` looks under `$WOW_DIR` (or pass the WoW folder as an argument).
